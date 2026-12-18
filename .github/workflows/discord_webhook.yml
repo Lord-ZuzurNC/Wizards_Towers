@@ -1,4 +1,4 @@
-name: Notify Discord W_T
+name: Notify Discord WT
 
 on:
   push:
