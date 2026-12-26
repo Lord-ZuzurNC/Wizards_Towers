@@ -171,7 +171,7 @@ func test_a_non_bolt_shape_cannot_be_cast_yet() -> void:
 func test_destroying_the_dummy_levels_up_and_offers_the_three_cards() -> void:
 	var server := _start_server()
 	var client := await _join()
-	await _destroy_dummy(server, client)
+	await _destroy_dummy(client)
 	assert_true(await wait_until(_client_has_choices.bind(client, 1)))
 	var wizard := server.world.wizard(client.peer_id())
 	assert_eq(wizard.wizard_level, 2)
@@ -187,7 +187,7 @@ func test_destroying_the_dummy_levels_up_and_offers_the_three_cards() -> void:
 func test_hitting_a_destroyed_dummy_gives_no_more_xp() -> void:
 	var server := _start_server()
 	var client := await _join()
-	await _destroy_dummy(server, client)
+	await _destroy_dummy(client)
 	assert_true(await wait_until(_position_ready.bind(client, 0)))
 	client.world.cast(1, Vector2.RIGHT)
 	await _ticks(15)
@@ -198,7 +198,7 @@ func test_hitting_a_destroyed_dummy_gives_no_more_xp() -> void:
 func test_a_spell_flies_through_a_destroyed_dummy() -> void:
 	var server := _start_server()
 	var client := await _join()
-	await _destroy_dummy(server, client)
+	await _destroy_dummy(client)
 	assert_true(await wait_until(_position_ready.bind(client, 0)))
 	client.world.cast(1, Vector2.RIGHT)
 	# The dummy stands at x = 104 and a hit reaches 10 pixels: beyond 114, it flew through.
@@ -208,7 +208,7 @@ func test_a_spell_flies_through_a_destroyed_dummy() -> void:
 func test_taking_a_card_closes_the_choice() -> void:
 	var server := _start_server()
 	var client := await _join()
-	await _destroy_dummy(server, client)
+	await _destroy_dummy(client)
 	assert_true(await wait_until(_client_has_choices.bind(client, 1)))
 	client.world.take_card(2)
 	assert_true(await wait_until(_client_has_choices.bind(client, 0)))
@@ -222,7 +222,7 @@ func test_a_card_out_of_range_or_without_a_choice_is_ignored() -> void:
 	var client := await _join()
 	var channel := client.get_node("Channel") as WorldChannel
 	channel.send_take_card(0)
-	await _destroy_dummy(server, client)
+	await _destroy_dummy(client)
 	assert_true(await wait_until(_client_has_choices.bind(client, 1)))
 	channel.send_take_card(3)
 	channel.send_take_card(-1)
@@ -248,7 +248,7 @@ func test_the_xp_goes_to_the_wizard_who_lands_the_last_hit() -> void:
 
 ## Three casts from position 1, waiting out its real cooldown between each, until the
 ## dummy's 30 health is gone.
-func _destroy_dummy(server: GameServer, client: GameClient) -> void:
+func _destroy_dummy(client: GameClient) -> void:
 	for i in 3:
 		client.world.cast(1, Vector2.RIGHT)
 		var left := maxi(0, 30 - 10 * (i + 1))

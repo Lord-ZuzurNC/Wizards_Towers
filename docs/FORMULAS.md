@@ -137,7 +137,7 @@ xp_cumulative(L)  = 100 × L × (L - 1) / 2
 
 Source: `GLOSSARY.md`, wizard level; `CARDS.md`.
 Linear per level, so the climb never jumps: level 1 → 2 costs 100 XP, level 29 → 30 costs 2 900 XP, and the level-30 target costs 43 500 XP across the whole run.
-Against `xp(kill) = health / 10`, that is about 544 common kills, spread across combat, quests and mazes — the mixed diet that gives the **30** card choices their 'about one per hour of play' pace over the roughly 30 hours of active play an 8-day run expects from a tester.
+Against `xp(kill) = health / 2`, that is about 1 088 common kills, spread across combat, quests and mazes — the mixed diet that gives the **30** card choices their 'about one per hour of play' pace over the roughly 30 hours of active play an 8-day run expects from a tester.
 
 ## Combat
 
@@ -167,22 +167,25 @@ Dividing by 10 anchors the scale to the level-1 baseline: at `power` 10, `raw_da
 **Hazards.**
 
 ```text
-hazard_raw_damage = 1                                   provisional
+hazard_raw_damage = 6                                   so 5 to a level-1 wizard
 hazard_damage     = max(1, hazard_raw_damage × K / (K + effective_magic_defence))
-hazard_interval   = 15 simulation ticks, so 2 hits a second
+hazard_interval   = 3 s, so 90 simulation ticks
 ```
 
 Dealt at each hazard hit to every combatant standing on the ground, with the rune's side effect, which runs its usual time after the combatant steps off.
 Ember on a rift bank in summer, Rime on the glacier in winter.
 Source: `WORLD_MAP.md`, section *Hazards*.
 
-`hazard_raw_damage` was a placeholder for testing; it becomes `element_magnitude` of Ember or Rime at common rarity (12, see `RUNES.md`) now that `raw_damage` exists. A hazard never scales with `power`, since nobody casts it.
+A level-1 wizard standing still on a hazard dies in a minute: the ground is a pressure to move, not a trap.
+The side effect never lapses between two hits while the combatant stands there.
+The `element_magnitude` of a common Ember or Rime (12, see `RUNES.md`), twice a second, was dropped: it killed a level-1 wizard in five seconds.
+A hazard never scales with `power`, since nobody casts it.
 
 **Ember's burn.**
 
 ```text
 burn_duration = 3 simulation seconds after the last hit
-burn_tick     = every 0.5 s (the hazard's own beat)
+burn_tick     = every 0.5 s for a spell's burn; on the hazard's own beat for a hazard's
 burn_damage   = round(0.3 × raw_damage) per tick, through the same defence formula as the hit that applied it
 ```
 
@@ -194,7 +197,18 @@ slow_amount   = 30 % of speed
 ```
 
 Source: `WORLD_MAP.md`, Hazards; `RUNES.md`, Ember and Rime.
-Both figures replace the 2-second / 1-second testing placeholders now that a real `raw_damage` exists to scale the burn against; the slow amount was already right.
+A hazard's burn therefore hits once after the combatant steps off.
+
+**Luck.**
+
+```text
+crit_chance      = 1 % × luck
+better_drop      = 0.2 % × luck      chance that a drop comes one rarity higher
+```
+
+⬜ What a crit multiplies damage by.
+Proposed: `1.5 + 0.02 × luck`, so ×1.6 at level 1 and ×1.74 at level 30.
+The alternative, +10 % per point of `luck`, grows on both sides at once: at 30 `luck`, three hits in ten would deal four times their damage.
 
 ## Magic
 
@@ -297,12 +311,12 @@ Enemies never grow with the run: no enemy gains anything for surviving a season.
 **Kill rewards.**
 
 ```text
-xp(kill)   = health / 10
+xp(kill)   = health / 2
 gold(kill) = health / 20
 ```
 
 Provisional: health is the one number every enemy already has, and it measures the effort a kill takes.
-A champion is worth 90 XP and 45 gold; a full dungeon, from 135 XP for The Hollow Crypts to 392 XP for The Sunken Abbey.
+A champion is worth 450 XP and 45 gold; a full dungeon, from about 675 XP for The Hollow Crypts to about 1 960 XP for The Sunken Abbey.
 
 ## World bosses
 
@@ -352,7 +366,7 @@ Tickets add up across the run and feed the score, see below; a world boss grants
 **Reward pools.**
 
 ```text
-xp_pool   = health_at_death / 2
+xp_pool   = health_at_death × 2.5
 gold_pool = health_at_death / 4
 ```
 
@@ -526,7 +540,7 @@ Gathered here so they can be answered in one pass, roughly in the order the game
 
 | Formula                                         | Needed by                     | Blocks                   |
 | ----------------------------------------------- | ----------------------------- | ------------------------ |
-| Crit and favourable rolls, from `luck`          | every fight, drops            | Spark, crits, drop rates |
+| Crit damage, from `luck`                        | every fight                   | Spark, crits             |
 | `base_price` and `multiplier` per purchase type | `UPGRADES_*.md`, `WEAPONS.md` | the whole economy        |
 | Score weights and RP conversion                 | `GLOSSARY.md`                 | meta-progression         |
 | Stone drop chances                              | `DUNGEONS.md`                 | Grimoire pace            |

@@ -71,5 +71,6 @@ var components := Engine.get_copyright_info()
 
 ## Current contents
 
-Nothing yet.
-The first asset to arrive brings the first file.
+| File                          | For                                        |
+| ----------------------------- | ------------------------------------------ |
+| `pixel-operator.CC0-1.0.txt`  | Pixel Operator, in `project/assets/fonts/` |

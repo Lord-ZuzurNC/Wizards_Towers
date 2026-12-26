@@ -19,8 +19,8 @@ signal status_changed
 signal card_choices_changed
 ## The run ended, as a [enum WorldEnding.Kind]; the next one has begun.
 signal run_ended(ending: int)
-## The player's own wizard died, as a [enum WizardEnding.Kind]; it watches until the run ends
-## or the player starts again.
+## The player's own wizard died, as a [enum WizardEnding.Kind]; it watches until a new world
+## begins.
 signal wizard_died(ending: int)
 ## [member grimoire] changed: an edit was accepted, or a fresh wizard starts with the default.
 signal grimoire_changed
@@ -156,11 +156,13 @@ func _process(delta: float) -> void:
 func _physics_process(_delta: float) -> void:
 	if _predictor.room == null:
 		return
-	_predictor.apply_local(_read_input())
-	_channel.send_move(
-		_predictor.first_unacknowledged(Protocol.INPUTS_SENT_PER_MESSAGE),
-		_predictor.unacknowledged_codes(Protocol.INPUTS_SENT_PER_MESSAGE),
-	)
+	# The server ignores a dead wizard's inputs: predicting them would walk it off its body.
+	if not status.is_dead:
+		_predictor.apply_local(_read_input())
+		_channel.send_move(
+			_predictor.first_unacknowledged(Protocol.INPUTS_SENT_PER_MESSAGE),
+			_predictor.unacknowledged_codes(Protocol.INPUTS_SENT_PER_MESSAGE),
+		)
 	_own_drawn_from = _own_marker.position
 	_own_marker.position = _predictor.position
 	if input_override < 0 and not ui_has_mouse:
@@ -173,9 +175,6 @@ func _physics_process(_delta: float) -> void:
 		var village := village_in_reach()
 		if village >= 0:
 			buy_village(village)
-	# Escape has no other use yet: there is no pause menu.
-	if input_override < 0 and status.is_dead and Input.is_action_just_pressed(&"ui_cancel"):
-		respawn()
 
 
 func _draw() -> void:
@@ -280,15 +279,6 @@ func owns_village(index: int) -> bool:
 	return village_owner(index) == _own_peer_id
 
 
-## Asks the server to start again as a newcomer in a new world, once the player's own
-## wizard is dead. Today that new world is everybody's: see
-## [method ServerWorld._on_respawn_requested]. The new map's seed and the next state
-## update show the fresh wizard.
-func respawn() -> void:
-	if _channel != null:
-		_channel.send_respawn()
-
-
 ## Asks the server to put rune [param rune_id] at [Rarity] [param grade] in [param slot], a
 ## [enum Spell.Slot], of [param grimoire_position]. [member grimoire] changes only once the
 ## server accepts it.
@@ -335,6 +325,11 @@ func own_position() -> Vector2:
 	return _predictor.position
 
 
+## How many of the player's inputs the server has not acknowledged yet.
+func unacknowledged_inputs() -> int:
+	return _predictor.pending_count()
+
+
 ## The peer ids of the other wizards drawn in the current room.
 func other_peer_ids() -> Array[int]:
 	var ids: Array[int] = []
@@ -376,6 +371,9 @@ func _on_state_update_received(update: StateUpdate) -> void:
 	_predictor.speed = update.speed
 	for i in update.wizard_ids.size():
 		if update.wizard_ids[i] == _own_peer_id:
+			if update.is_dead:
+				# Its last inputs will never be acknowledged: forget them.
+				_predictor.forget_inputs()
 			_reconcile(update.acknowledged, update.wizard_positions[i])
 		else:
 			_other_marker(update.wizard_ids[i]).add_sample(update.tick, update.wizard_positions[i])
@@ -388,7 +386,7 @@ func _on_state_update_received(update: StateUpdate) -> void:
 		_village_owners = update.village_owners
 		queue_redraw()
 	if status.is_dead and not update.is_dead:
-		# A fresh wizard: the player started again (a run's end resets it on its own message).
+		# A fresh wizard in a new world (a run's end resets it on its own message).
 		_reset_grimoire()
 	status = update
 	status_changed.emit()

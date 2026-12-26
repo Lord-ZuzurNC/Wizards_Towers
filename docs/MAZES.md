@@ -66,10 +66,9 @@ A maze that is **globally** unsolvable, because the world itself never generated
 No amount of playing fixes it, no amount of levelling fixes it, and the maze sits there forever as a room nobody can ever open.
 That is not a difficulty choice, it is a generation bug wearing a difficulty choice's clothes.
 
-⬜ **Open question.**
-Whichever mechanic keys a maze to a specific rune, Element or Artifact must be paired with a **world-generation constraint**: the required rune must be guaranteed to exist somewhere in that world, obtainable by some means, before the maze is allowed to generate with that requirement.
-Concretely, that means checking the requirement against the world's actual rune and Artifact distribution at generation time, and re-rolling the maze's requirement if the check fails.
-This is not yet decided anywhere in the design documents, and it should be, before any rune-keyed mechanic ships.
+**Most mazes ask for no rune at all; only some puzzles do.**
+A puzzle that does picks a rune that has **already appeared in this world**, so it is never globally unsolvable.
+Nothing is forced into the world's generation for it, and the same maze asks for something else in each run.
 
 ---
 
@@ -322,10 +321,8 @@ Every hour spent on a puzzle that dies the moment one player posts the answer is
 
 ## 6. Notes for balancing
 
-**The generation-guarantee question is the most important open item in this whole document, and it is unresolved.**
-⬜ Section 1 recommends that any rune-, Element- or Artifact-keyed mechanic — `Rune-Key Door`, `Element Resonance Gate`, `Vortex Platform Pull` most directly — must check against the world's actual generated rune and Artifact distribution before it is allowed to spawn with that requirement.
-Nobody has decided whether this check happens, or how.
-Shipping any of those three mechanics before this is decided risks exactly the dead-content failure described in section 1.
+**The generation guarantee is settled, in section 1.**
+Any rune-, Element- or Artifact-keyed mechanic — `Rune-Key Door`, `Element Resonance Gate`, `Vortex Platform Pull` most directly — picks its requirement among what has already appeared in the world.
 
 **`Light/Shadow Corridor` has no decided fallback for a wizard holding neither Gloom nor Radiance.**
 ⬜ Either guarantee one of the two is cheaply obtainable everywhere, the way `Element Resonance Gate`'s notes argue for common Elements generally, or give the corridor a manual torch-and-crystal interaction that does not require owning either rune.

@@ -4,8 +4,8 @@ extends TestCase
 ##
 ## Real server, real client, real ticks. The run starts on tile (4, 1) of the
 ## [code]left[/code] room of [RoomFixtures]; each test stands one dummy in it, next to the
-## wizard or [constant FAR] tiles away. Hits come on the hazards' beat,
-## [constant Hazard.INTERVAL_TICKS].
+## wizard or [constant FAR] tiles away. Hits come every
+## [member PlaceholderValues.dummy_strike_interval_ticks].
 
 const NEXT_TO := Vector2i(5, 1)
 const FAR := Vector2i(1, 1)
@@ -36,7 +36,7 @@ func test_a_shielded_wizard_next_to_a_dummy_takes_nothing() -> void:
 	var client := await _join()
 	var wizard := server.world.wizard(client.peer_id())
 	assert_true(wizard.peace_shield_active)
-	await _ticks(Hazard.INTERVAL_TICKS * BEATS)
+	await _ticks(_values.dummy_strike_interval_ticks * BEATS)
 	assert_eq(wizard.health, Levels.health(1))
 	assert_true(wizard.peace_shield_active)
 
@@ -62,7 +62,7 @@ func test_a_wizard_out_of_range_takes_nothing_shielded_or_not() -> void:
 		var wizard := server.world.wizard(client.peer_id())
 		if not shielded:
 			wizard.break_peace_shield()
-		await _ticks(Hazard.INTERVAL_TICKS * BEATS)
+		await _ticks(_values.dummy_strike_interval_ticks * BEATS)
 		assert_eq(wizard.health, Levels.health(1), "shielded: %s" % shielded)
 
 

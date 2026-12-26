@@ -17,18 +17,21 @@ func _ready() -> void:
 		get_tree().quit(2)
 		return
 	if OS.has_feature("dedicated_server") or options.server:
-		_start_server(options.port)
+		_start_server(options.port, options.season_minutes)
 	else:
 		_start_client(options.host, options.port)
 
 
-func _start_server(port: int) -> void:
+func _start_server(port: int, season_minutes: int) -> void:
 	var server := GameServer.new()
 	server.name = "GameServer"
 	add_child(server)
 	server.session_started.connect(_on_server_session_started)
 	server.session_ended.connect(_on_server_session_ended)
 	server.session_refused.connect(_on_server_session_refused)
+	if season_minutes > 0:
+		server.world.values = PlaceholderValues.load_default()
+		server.world.values.season_ticks = season_minutes * 60 * Simulation.TICK_RATE
 	var error := server.start(port)
 	if error != OK:
 		_log("cannot listen on port %d: %s" % [port, error_string(error)])

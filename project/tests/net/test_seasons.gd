@@ -21,6 +21,7 @@ func before_each() -> void:
 	_next_port += 1
 	_values = PlaceholderValues.new()
 	_values.season_ticks = SEASON
+	_values.hazard_interval_ticks = 15
 
 
 func after_each() -> void:
@@ -113,15 +114,34 @@ func test_a_rift_bank_burns_in_summer_and_the_burn_outlasts_it() -> void:
 	assert_true(await wait_until(_health_below.bind(server, client, off_at)))
 	assert_true(await wait_until(_client_not_affected.bind(client, StateUpdate.BURNING), 4.0))
 	var after := wizard.health
-	await _ticks(Hazard.INTERVAL_TICKS * 3)
+	await _ticks(_values.hazard_interval_ticks * 3)
 	assert_eq(wizard.health, after)
+
+
+## FORMULAS.md, Hazards: 5 damage every 3 seconds to a level-1 wizard.
+func test_a_hazard_hits_a_level_1_wizard_for_5_every_3_seconds() -> void:
+	var defaults := PlaceholderValues.new()
+	assert_eq(defaults.hazard_interval_ticks, 3 * Simulation.TICK_RATE)
+	assert_eq(Damage.dealt(defaults.hazard_raw_damage, Levels.magic_defence(1)), 5)
+
+
+## Hits are seconds apart, but the side effect never lapses while the wizard stands there.
+func test_the_slow_holds_between_two_hits() -> void:
+	_values.hazard_interval_ticks = 100_000
+	var server := _start_server()
+	var client := await _join()
+	_jump_to(server, Season.Kind.WINTER)
+	_put(server, client, &"world", Vector2i(22, 2))
+	assert_true(await wait_until(_client_affected.bind(client, StateUpdate.SLOWED)))
+	await _ticks(_values.slow_ticks * 2)
+	assert_true(client.world.status.effects & StateUpdate.SLOWED != 0)
 
 
 func test_a_rift_bank_is_harmless_out_of_summer() -> void:
 	var server := _start_server()
 	var client := await _join()
 	_put(server, client, &"world", Vector2i(11, 2))
-	await _ticks(Hazard.INTERVAL_TICKS * 3)
+	await _ticks(_values.hazard_interval_ticks * 3)
 	assert_eq(server.world.wizard(client.peer_id()).health, 100)
 
 
@@ -135,7 +155,7 @@ func test_the_glacier_slows_in_winter_and_the_client_predicts_with_it() -> void:
 	assert_eq(server.world.wizard(client.peer_id()).speed, slowed)
 	assert_eq(client.world.status.speed, slowed)
 	assert_eq(client.world.predicted_speed(), slowed)
-	assert_true(server.world.wizard(client.peer_id()).health < 100)
+	assert_true(await wait_until(_health_below.bind(server, client, 100)))
 
 
 func test_the_frozen_sea_is_walked_on_in_winter() -> void:

@@ -55,9 +55,9 @@ See [`license/README.md`](license/README.md) for how the credits screen sources 
 
 ## Fonts
 
-| Asset           | Author | Source | Licence | Added | Archived | In repo |
-| --------------- | ------ | ------ | ------- | ----- | -------- | ------- |
-| *(nothing yet)* |        |        |         |       |          |         |
+| Asset | Author | Source | Licence | Added | Archived | In repo |
+| ----- | ------ | ------ | ------- | ----- | -------- | ------- |
+| Pixel Operator, `project/assets/fonts/PixelOperator.ttf` | Jayvee Enaguas (HarvettFox96) | *(download page to fill in)* | `CC0-1.0`, stated inside the font file too | 2026-11-08 | *(to fill in)* | yes |
 
 ## Addons and third-party code
 

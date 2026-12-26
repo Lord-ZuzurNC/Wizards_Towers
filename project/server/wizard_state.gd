@@ -31,7 +31,7 @@ var village_purchases := 0
 ## judged once the movement input [member purchase_after] has been applied, so the wizard
 ## stands where its player saw it when pressing the key.
 var pending_purchase := -1
-## The tick Ember's burn ends; it hurts on the hazard's beat until then.
+## The last tick of Ember's burn; it hurts on the hazard's beat until then.
 var burning_until := 0
 ## The tick Rime's slow ends.
 var slowed_until := 0
@@ -64,7 +64,7 @@ static func default_grimoire() -> Array[Spell]:
 
 
 func is_burning(tick: int) -> bool:
-	return tick < burning_until
+	return tick <= burning_until
 
 
 func is_slowed(tick: int) -> bool:

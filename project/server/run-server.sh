@@ -8,6 +8,8 @@
 #     Listen on the default port, 7777
 #   server/run-server.sh --port=7800
 #     Listen on another port
+#   server/run-server.sh --season-minutes=30
+#     Seasons of 30 minutes, so a run of 2 hours, instead of the 2-minute default
 #
 # The Godot binary is $GODOT if set, otherwise `godot` from the PATH.
 ###############################################################################

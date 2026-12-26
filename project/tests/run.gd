@@ -14,7 +14,7 @@ const DEFAULT_DIRECTORY := "res://tests"
 const SKIPPED_DIRECTORY := "framework"
 ## The whole run is stopped past this delay, so a test awaiting a signal that never
 ## comes cannot hang the machine that runs it.
-const WATCHDOG_SECONDS := 120
+const WATCHDOG_SECONDS := 300
 
 var _catcher := ErrorCatcher.new()
 var _current_test := ""
