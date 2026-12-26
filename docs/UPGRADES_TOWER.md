@@ -41,7 +41,8 @@ That asymmetry is also why a tower matters at the far end of a run.
 Paying for the Monolith's final floor is done from a tower, so a wizard who has been talked into never building one cannot enter the endgame at all.
 Several upgrades below exist specifically to reward a wizard who keeps that door open.
 
-⬜ The tower cap's exact number, and whether it is fixed or raised by other purchases, is not decided (see `GLOSSARY.md`, landlord management, question 26.6).
+The tower cap rises with `wizard_level`.
+⬜ Its exact number at each level is not decided, nor whether a purchase can raise it further.
 Every upgrade below is written to make sense regardless of what that number turns out to be.
 
 ## Mana income upgrades
@@ -142,12 +143,11 @@ Whether each actually earns its keep in a narrow build, rather than just looking
 Every "Cost shape" cell above assumes the same escalation applies to tower upgrades, but it is undecided whether the count is per tower (so a second tower starts its `Attunement Spire` cheap again) or per wizard across every tower they hold.
 That choice changes whether owning several towers is an income strategy or a tax, and should be settled before any of the income table is priced.
 
-⬜ **Open — whether a mana-stone is charged for a rune granted by a tower upgrade.**
-`GLOSSARY.md` question 32.1 leaves open whether swapping a rune inside an existing spell costs a mana-stone.
-The rune-unlocking table above treats an upgrade's catalyst rune as a one-time purchase cost, separate from that question, but if unlocking a rune and then slotting it into a spell both draw on the same scarce consumable, several rows in that table become far more expensive in practice than their "Cost shape" column suggests.
+**Swapping a rune inside a spell is free**, from the wizard's own tower: only opening a Grimoire position costs a mana-stone.
+An upgrade's catalyst rune is therefore paid once, at the purchase.
 
 ⬜ **Open — whether the tower cap can itself be raised.**
-Several rows, `Last Bastion Pact` most of all, read very differently depending on whether the tower cap is a fixed number for the whole run or something a wizard can push upward with gold, RP or a talent.
+Several rows, `Last Bastion Pact` most of all, read very differently depending on whether the tower cap follows `wizard_level` alone or can also be pushed upward with gold, RP or a talent.
 Nothing here assumes an answer, but the design question in the opening section blocks final balancing of the whole "risky and conditional" table.
 
 **Speculative extensions, flagged rather than assumed.**

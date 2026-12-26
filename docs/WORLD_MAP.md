@@ -83,7 +83,7 @@ The volcano and the rift are placed and steered away from them; a thin strip of 
 ## Hazards
 
 **Some ground hurts, in its season only.**
-Every combatant standing on it, wizard, enemy or world boss alike, takes the base damage of the matching Element rune at each hazard hit.
+Every combatant standing on it, wizard, enemy or world boss alike, takes damage of the matching Element at each hazard hit.
 `magic_defence` reduces it like any other hit, see `FORMULAS.md`, section *Combat*.
 The rune's side effect comes with it and outlasts the ground.
 Ember's burn keeps burning for its usual time after the combatant steps off, and Rime's slow keeps slowing.
@@ -95,7 +95,7 @@ A wizard who drags a world boss onto a rift bank in summer burns with it, and an
 | Glacier      | winter | Rime    | The whole glacier, its frozen lake included.                         |
 | Frozen water | winter | none    | The frozen sea is walkable and harmless, less cold than the glacier. |
 
-A hazard hits twice a second; its damage is a placeholder of 1 until the runes have base damage, see `FORMULAS.md`.
+A hazard hits every 3 seconds, for 5 damage to a level-1 wizard, see `FORMULAS.md`.
 
 ## Placement
 
@@ -123,4 +123,5 @@ In winter the whole sea freezes, and so does the lake in the glacier.
 ## Open questions
 
 - ⬜ **The theme of every dungeon and world boss**, assigned to a biome; the table above is a first pass.
-- ⬜ **Hand-painted masks**: whether some worlds use a curated mask instead of a generated one.
+
+Settled: **every mask is generated**, none is painted by hand.

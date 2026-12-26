@@ -168,13 +168,10 @@ Volume is deliberate: it is a list to cut from, not a minimal sample.
 
 Honest flags, in no particular order:
 
-- ⬜ **Does a village keep its upgrades when stolen?**
-  The brief states a village can be raided, stolen and destroyed, by wizards and by wandering NPC enemies alike.
-  A tower that a wizard must give up is ruined, losing its upgrades, while the village's upgrades survive — but that rule is written for the *losing* wizard giving up a tower, not for a village changing hands outright.
-  Whether a stolen village's upgrades transfer intact to the new owner, degrade, or reset is not decided anywhere, and several entries here (Grand Bazaar, Bastion Wall, Elite Guardian) are expensive enough that the answer changes how worthwhile they are.
-- ⬜ **Does stealing a village require the NPC case to work differently from the wizard case?**
-  A wandering NPC enemy stealing a village implies some NPC-controlled ownership state that is not described elsewhere in the glossary.
-  This document assumes it exists but does not design it.
+- **A conquered village loses half its upgrades**, and so does its tower.
+  The conqueror may instead destroy it, back to a bare village, or leave it neutral with no upgrades and no tower.
+- **A village taken by monsters becomes neutral.**
+  They never hold it: there is no village owned by enemies.
 - ⬜ **How many crop fields can one village hold?**
   Several upgrades (Firebreak Trenches, Seasonal Seed Vault, Harvest Festival Banner, Winter Gambit Silo) assume multiple fields per village, and Firebreak Trenches is meaningless with only one.
   A hard cap, or the lack of one, changes how strong a fully invested crop village can become.
@@ -194,9 +191,7 @@ Honest flags, in no particular order:
 - 🟡 **Overlap worth merging: Market Insurance and Treasury Vault.**
   Both exist to blunt the same loss — stolen stored gold — through different mechanisms (refund after the fact versus protection beforehand).
   One of the two is probably redundant once the stored-gold mechanic above is actually decided.
-- ⬜ **Guardian cap sharing between village and crop guardians.**
-  Harvest Watch and Mounted Guardian are guardians stationed specifically for crop fields.
-  Whether they draw from the same Guardian Barracks capacity as Militia/Veteran/Elite Guardian, or from a separate crop-only pool, is not decided, and changes whether investing in crop defence competes with investing in village defence.
+- **Village and crop guardians share one cap**, the village's own, see `SPIRITS_GUARDIANS.md`.
 - ⬜ **Exact guardian stat values.**
   Guardian entries describe strength only by rough tier comparison (critter- to elite-tier).
   Actual numbers need a pass once guardians are confirmed as their own stat-block entity rather than a reuse of an existing enemy tier.

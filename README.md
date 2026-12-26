@@ -2,10 +2,9 @@
 
 A competitive online game where wizards buy villages, raise towers, craft their own spells from runes, and climb a tower at the centre of the world that remembers everyone who climbed it before them.
 
-> **Status: design phase.**
-> There is no playable build yet, and no code in this repository.
-> What is here is documentation, and it is published as it is written rather than when it is finished.
-> Everything below describes intent, not a shipped feature.
+> **Status: early development.**
+> There is no build to download yet, but the code here runs: walking a generated world, casting, dying, buying villages, with a server and several clients.
+> Everything below describes the game as intended; [`docs/ROADMAP.md`](docs/ROADMAP.md) says what exists.
 
 ## Contents
 
@@ -33,15 +32,15 @@ A village you own produces gold.
 A **tower** built in a village produces mana, defends itself according to the upgrades you bought for it, and makes you a target.
 
 PvP is always on in the open world.
-The only shelters are instanced dungeons and the Monolith's Ground Floor.
+The only shelters are instanced dungeons and the Monolith's Lobby.
 
 ## The Monolith
 
 A single enormous tower at the centre of the world, and the reason the game ends.
 
-- **Ground Floor** — a neutral safe lobby with merchants and a priest.
-- **Floors 1 to 48** — each defended by a boss, each harder than the one below it, raidable in any order.
-- **Floor 49** — a final boss, reachable only once every other floor has been raided by *somebody*, and then paid for in gold and mana.
+- **The Lobby** — a neutral safe place with merchants and a priest.
+- **The floors** — one fewer than there are wizards in the world, 49 at most, each defended by a boss, each harder than the one below it, raidable in any order.
+- **The ROOF** — the final battle, open only once every floor has been raided by *somebody*, and then paid for in gold and a mana-stone.
 
 Take a floor and you get an **Artifact**, one of a hundred world-unique runes.
 You also get your name carved on a vast inscription hanging in the sky at the north edge of the world, listing every wizard who holds a floor and which one.
@@ -49,10 +48,9 @@ Being on that wall is not only glory:
 it tells every rival you exist.
 
 And the floor you took is now defended by **your echo** — a snapshot of you at the moment you won it, fighting with your stats, your weapon and your spells.
-Echoes decay over time, so no floor stays sealed forever.
 Someone will come for yours.
 
-**Conquering Floor 49 ends the world.**
+**Taking the ROOF ends the world.**
 
 ## The run
 
@@ -77,9 +75,8 @@ Spells are not picked from a list; they are **built**, and their effects are **c
 A spell is assembled from runes, each belonging to one attribute:
 
 - **Shape**
-- **Range**
 - **Element**
-- **Duration / cast speed**
+- **Duration**
 - **Effect**
 
 Runes come in **common**, **rare** and **legendary** grades, which change how strongly a rune acts rather than what it does.
@@ -108,29 +105,32 @@ The design question-and-answer document that drives all of this is kept private 
 ## Technology
 
 - **Engine:** Godot 4.7 (GDScript).
-- **Platforms:** Windows, Linux, macOS.
+- **Platforms:** Windows and Linux; macOS later.
 - **Server:** authoritative.
   Both public servers run by the author and privately hosted instances are planned.
-- **Backend:** ⬜ **not decided.**
-  Accounts, persistence, chat and the recovery log are still under discussion, as is whether the world simulation runs in a headless Godot process.
-  Nothing here is committed to yet.
+  The world runs in a headless Godot process.
+- **Backend:** PostgreSQL for what must last, ZITADEL for accounts; both tried in [`pre-POCs/`](pre-POCs/), neither wired into the game yet.
+  See [`docs/TECH_STACK.md`](docs/TECH_STACK.md).
 - **Modding:** skins only, through an in-game selector with packaged skin files.
   Skins are local to the player who installs them; the server never ships them to anyone else.
 
 ## Building and running
 
-⬜ **TODO** — there is nothing to build yet.
+Godot 4.7.2, with `godot` on the `PATH` or its location in `GODOT`.
 
-This section will cover the Godot version required, how to open the project, and how to run a local server, once there is code to run.
+```bash
+project/server/run-server.sh                      # a local server, on port 7777
+project/server/run-server.sh --season-minutes=30  # the same, with longer seasons
+godot --path project                              # a client, joining that server
+project/tests/run-tests.sh                        # every test
+```
 
 ## Contributing
 
 ⬜ **TODO** — contributions are not open yet.
 
-Two things will be settled before the first pull request is accepted, not after:
-
-- a **DCO or CLA**, so that contributions can be accepted without the author losing the ability to license the game differently later;
-- a **linter** (`gdscript-formatter`) wired into CI, so that [`docs/GUIDELINES.md`](docs/GUIDELINES.md) is enforced by a machine rather than by argument.
+A **DCO or CLA** will be settled before the first outside pull request is accepted, so that contributions can come in without the author losing the ability to license the game differently later.
+CI already runs the tests, the formatter and the linter on every pull request.
 
 Bug reports and design discussion are welcome in the meantime.
 

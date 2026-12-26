@@ -17,6 +17,8 @@ Where a decision is deferred it carries ⬜ and says what would settle it.
   - [Multiple worlds](#multiple-worlds)
   - [Accounts and identity](#accounts-and-identity)
   - [Protocol version](#protocol-version)
+  - [Updates](#updates)
+  - [Languages](#languages)
   - [Skins](#skins)
   - [Release](#release)
   - [What is deliberately absent](#what-is-deliberately-absent)
@@ -98,7 +100,6 @@ Side buttons of the mouse are not used by default, since not every player has th
 | Interact                 | F            |
 | Open a card choice       | C            |
 | Open the Grimoire editor | G            |
-| Respawn, while dead only | Escape       |
 
 A player chooses which spell sits in which Grimoire position, so the table above says what each position suits, not what it holds.
 How the two rows are shown on screen is in `ART_DIRECTION.md`, section *Spell bar*.
@@ -182,8 +183,8 @@ An addon providing them would be an engine plugin, see [What is deliberately abs
 
 During development the server runs as a headless process and the client connects to it on `localhost`, both on the same machine.
 
-⬜ **Interest management**, each client receiving only what stands near it, is deferred.
-Required before fifty wizards share a 2 560-tile map, not before.
+**Interest management**, each client receiving only what stands near it, is part of the alpha.
+It is built with the streamed map, in `ROADMAP.md`, Milestone 2: fifty wizards on a 2 560-tile map need it, and upload is the host's bottleneck.
 
 **Lag compensation is confirmed deferred, for Milestone 1 and the alpha.**
 The server keeps judging every hit at the position it already holds, with no rewind to what the caster saw.
@@ -279,6 +280,8 @@ RAID 0 loses everything if either SSD fails, so the PostgreSQL data lives on the
 ⬜ **Public worlds: a dedicated host, not chosen yet.**
 Settled by the upload measured per player during the internal test, multiplied by fifty.
 
+**The host is in the European Union**, for the players' data.
+
 Three constraints the public host must meet:
 
 **Upload is the bottleneck, not the CPU.**
@@ -302,16 +305,25 @@ Overlapping worlds mean concurrent writers on accounts, which is why persistence
 
 Reincarnation points, talents and cosmetics survive death and cross worlds, so the project needs persistent identity.
 
-**Local accounts, with optional sign-in through Google, GitHub or GitLab.**
+**One account per person, full stop**, not one per world.
+
+**The alpha has local accounts only.**
+
+⬜ **After the alpha: what a player signs in with.**
+Two routes, both free of any outside company: a passkey, or a link sent by email.
+Signing in through Google, GitHub or GitLab, planned at first, is in doubt for that very reason: a leak or a closure there would reach the players here.
+
+**The game stores the least it can, for the shortest time it can.**
+Only what the game needs is kept, it is deleted once no longer needed, and a player who asks for deletion is deleted at once.
 
 **Identity lives in a self-hosted OpenID Connect provider, never in GDScript.**
 Godot's `Crypto` class has no password-hashing function, so storing passwords in game code would mean writing one.
-The provider owns password storage, resets, email verification and two-factor, and brokers the Google, GitHub and GitLab sign-ins, so the game only ever sees one kind of account.
+The provider owns password storage, resets, email verification and two-factor, and would broker any other sign-in, so the game only ever sees one kind of account.
 
 The login flow follows OAuth 2.0 for native apps (RFC 8252, with PKCE):
 
 - The game opens the system browser on the provider's login page.
-- The player signs in there, locally or through a social account.
+- The player signs in there.
 - The token returns to the game through a loopback redirect.
 - The game server validates the token with the provider before accepting the connection.
 
@@ -321,13 +333,34 @@ Since v4 its login page is a second container, routed on the same domain as the 
 It runs as its **own instance**, never the one guarding the homelab: an identity provider open to public sign-up must not also hold the keys to private services.
 The AGPL binds only a modified copy offered over the network; running it unmodified imposes nothing on this project.
 A loopback login from Godot is verified, see `pre-POCs/zitadel/`; any loopback port is accepted, so the client listens on one the system picks.
-⬜ Still to verify: the three social sign-ins, which need a developer account on each provider.
+⬜ Still to verify: signing in with a passkey alone, from the game.
 
 ## Protocol version
 
 **The client checks a protocol version at connect and is refused on mismatch.**
 A client one version behind, talking to a shared authoritative world, corrupts state for forty-nine other players.
 The version is bumped whenever a message shape or a persisted field changes.
+
+## Updates
+
+**An update never interrupts a world.**
+
+1. The maintenance is announced, for example at 9:00 UTC.
+2. No new world opens during the hours before it, for example from midnight.
+3. The release goes out at the announced time. Worlds already running go on.
+4. Every world opened from then on runs the latest release, and so must its clients.
+
+⬜ **What a player of a world still running plays with.**
+A client of another protocol version is refused, and a world can outlive an update by days.
+Either the old server and the old client stay available until that world ends, or the world is stopped, resumed on the new release, and its players update.
+
+## Languages
+
+**English and French first, then the other European languages, then Asian ones.**
+No player-facing text is written straight into the code once the menus are built: every one goes through Godot's translation system.
+
+⬜ **A font for the languages Pixel Operator cannot write.**
+It covers English, French, Spanish and Czech, but lacks letters of Polish, Romanian, Hungarian, Turkish, Croatian, Maltese and the Baltic languages, and has neither Greek, Cyrillic nor any Asian script.
 
 ## Skins
 
@@ -346,6 +379,9 @@ Scope is the wizard's body and robes only — never weapons, because a wizard vi
 | GitHub Releases | Primary. Matches the source-available posture.       |
 | itch.io         | Player-facing home for a noncommercial build.        |
 | Steam           | Rejected. Its model expects commercial distribution. |
+
+The alpha ships for Windows and Linux.
+macOS comes later: Godot exports to it from the same project, but a build must be signed and notarised by Apple to open without a warning.
 
 Before 1.0, Linux is distributed as a binary in an archive.
 With the PCK embedded, a Godot export is already a single executable.
