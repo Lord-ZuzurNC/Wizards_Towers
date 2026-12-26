@@ -22,6 +22,9 @@ func before_each() -> void:
 	_next_port += 1
 	_values = PlaceholderValues.new()
 	_values.season_ticks = SEASON
+	_values.hazard_interval_ticks = 15
+	# A lone wizard's death would otherwise start a new world mid-test.
+	_values.new_world_delay_ticks = 100_000
 
 
 func after_each() -> void:
@@ -36,8 +39,8 @@ func test_hazard_hits_bring_a_wizard_to_0_and_it_is_devoured_by_the_wilds() -> v
 	var client := await _join()
 	var watcher := _watch(client)
 	var wizard := server.world.wizard(client.peer_id())
-	_burn(server, client, 3)
-	# One point a hit, twice a second: three hits, so give it more than the default wait.
+	# Three hits of 5, half a second apart, so give it more than the default wait.
+	_burn(server, client, 15)
 	assert_true(await wait_until(watcher.has_died, 4.0))
 	assert_true(wizard.is_dead)
 	assert_eq(wizard.health, 0)
@@ -53,7 +56,7 @@ func test_a_dead_wizard_takes_no_more_damage_and_dies_once() -> void:
 	_burn(server, client, 1)
 	assert_true(await wait_until(watcher.has_died))
 	var fell_at := wizard.position
-	await _ticks(Hazard.INTERVAL_TICKS * 4)
+	await _ticks(_values.hazard_interval_ticks * 4)
 	assert_eq(wizard.health, 0)
 	assert_eq(watcher.endings.size(), 1)
 	# It stays where it fell, in its room, for the others there to see.
@@ -83,6 +86,21 @@ func test_a_dead_wizard_s_requests_are_ignored() -> void:
 	assert_eq(wizard.ready_ticks[0], 0)
 	assert_eq(wizard.pending_purchase, -1)
 	assert_eq(wizard.grimoire[1].rune_id(Spell.Slot.SHAPE), &"")
+
+
+## The server ignores a dead wizard's inputs, so the client must not go on predicting them:
+## its wizard would walk away from its body, and its unacknowledged inputs pile up for good.
+func test_a_dead_wizard_stays_put_on_its_own_client_too() -> void:
+	var server := _start_server()
+	var client := await _join()
+	var watcher := _watch(client)
+	var wizard := server.world.wizard(client.peer_id())
+	_burn(server, client, 1)
+	assert_true(await wait_until(watcher.has_died))
+	client.world.input_override = RIGHT
+	await _ticks(20)
+	assert_eq(client.world.own_position(), wizard.position)
+	assert_eq(client.world.unacknowledged_inputs(), 0)
 
 
 ## Puts the client's wizard on the rift bank in summer with [param health] left.

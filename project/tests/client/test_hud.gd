@@ -1,8 +1,7 @@
 extends TestCase
 ## The HUD's card choice: a badge while choices wait, a panel only when asked for.
-## The banner of a run's end, or of the player's own wizard's death, and Escape to start
-## again after one. The peace shield's label, the spell bar's cooldown, and the Grimoire
-## editor.
+## The banner of a run's end, or of the player's own wizard's death. The
+## peace shield's label, the season's clock, the spell bar's cooldown, and the Grimoire editor.
 ##
 ## No server: the test emits the channel's signals itself, and a [RecordingChannel] keeps
 ## what the client asks for instead of sending it.
@@ -150,7 +149,7 @@ func test_the_peace_shield_shows_while_it_is_up_and_goes_once_broken() -> void:
 func test_a_fresh_wizard_after_a_death_hides_the_death_banner() -> void:
 	_update(1, false, true)
 	_channel.wizard_died_received.emit(WizardEnding.Kind.DEVOURED_WILDS)
-	assert_true(_hud.ending.text.contains("Escape"), _hud.ending.text)
+	assert_true(_hud.ending.text.contains("new world"), _hud.ending.text)
 	_update(2, false, true)
 	assert_true(_hud.ending.visible)
 	_update(3, true, false)
@@ -166,16 +165,11 @@ func test_a_fresh_wizard_after_a_run_s_end_keeps_the_run_s_banner() -> void:
 	assert_true(_hud.ending.text.begins_with("World Collapse"), _hud.ending.text)
 
 
-func test_escape_while_dead_asks_to_start_again() -> void:
-	_update(1, false, true)
-	await _press_escape()
-	assert_eq(_channel.respawns, 1)
-
-
-func test_escape_while_alive_does_nothing() -> void:
-	_update(1, true, false)
-	await _press_escape()
-	assert_eq(_channel.respawns, 0)
+func test_a_season_of_an_hour_or_more_counts_in_hours() -> void:
+	_update(1, true)
+	_world.status.season_ticks_left = (47 * 3600 + 5 * 60 + 9) * Simulation.TICK_RATE
+	_world.status_changed.emit()
+	assert_eq(_hud.season.text, "Spring 47h05")
 
 
 func test_picking_a_position_a_slot_and_a_rune_asks_for_that_edit_at_common() -> void:
@@ -253,23 +247,6 @@ func _update(
 	_channel.state_update_received.emit(update)
 
 
-## Presses and releases Escape, the way the keyboard would, across two physics ticks.
-func _press_escape() -> void:
-	var tree := Engine.get_main_loop() as SceneTree
-	var press := InputEventKey.new()
-	press.keycode = KEY_ESCAPE
-	press.physical_keycode = KEY_ESCAPE
-	press.pressed = true
-	Input.parse_input_event(press)
-	Input.flush_buffered_events()
-	await tree.physics_frame
-	await tree.physics_frame
-	var release := press.duplicate() as InputEventKey
-	release.pressed = false
-	Input.parse_input_event(release)
-	Input.flush_buffered_events()
-
-
 func _editor_button(text: String) -> Button:
 	for button in _editor_buttons_starting(text):
 		if button.text == text:
@@ -304,17 +281,12 @@ func _buttons() -> Array[Button]:
 class RecordingChannel:
 	extends WorldChannel
 
-	var respawns := 0
 	## [grimoire_position, slot, rune_id, grade] of each edit asked for.
 	var edits: Array = []
 
 
 	func send_move(_first_sequence: int, _codes: PackedByteArray) -> void:
 		pass
-
-
-	func send_respawn() -> void:
-		respawns += 1
 
 
 	func send_edit_spell(

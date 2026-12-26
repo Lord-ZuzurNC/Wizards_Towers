@@ -38,7 +38,7 @@ var prompt := Label.new()
 ## The season, and the time left in it.
 var season := Label.new()
 ## Says how the last run ended, for a few seconds after it did; or how the player's own
-## wizard died, until the run ends or the player starts again.
+## wizard died, until a new world begins.
 var ending := Label.new()
 ## Shown while the player's peace shield is up (GLOSSARY.md, peace shield).
 var peace_shield := Label.new()
@@ -210,7 +210,14 @@ func _refresh_numbers() -> void:
 		_hide_ending(_death_shown)
 	_was_dead = status.is_dead
 	var seconds := ceili(float(status.season_ticks_left) / Simulation.TICK_RATE)
-	season.text = "%s %d:%02d" % [Season.label(status.season), seconds / 60, seconds % 60]
+	season.text = "%s %s" % [Season.label(status.season), _duration_text(seconds)]
+
+
+## Minutes and seconds under an hour, hours and minutes from there.
+func _duration_text(seconds: int) -> String:
+	if seconds < 3600:
+		return "%d:%02d" % [seconds / 60, seconds % 60]
+	return "%dh%02d" % [seconds / 3600, seconds / 60 % 60]
 
 
 func _effects_text() -> String:
@@ -230,11 +237,9 @@ func _on_run_ended(kind: int) -> void:
 	get_tree().create_timer(ENDING_SECONDS).timeout.connect(_hide_ending.bind(_endings_shown))
 
 
-## Stays up until the run ends or the player starts again, as a dead wizard has nothing
-## else to do.
+## Stays up until a new world begins, as a dead wizard has nothing else to do.
 func _on_wizard_died(kind: int) -> void:
-	# Escape is the built-in ui_cancel, printed the same on every layout.
-	ending.text = "%s\nEscape: start again as a new wizard" % WizardEnding.label(kind)
+	ending.text = "%s\nA new world begins once no wizard is left alive" % WizardEnding.label(kind)
 	ending.show()
 	_endings_shown += 1
 	_death_shown = _endings_shown

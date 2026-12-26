@@ -21,6 +21,11 @@ var _pending: Array[Vector2i] = []
 func start(start_room: RoomData, start_position: Vector2) -> void:
 	room = start_room
 	position = start_position
+	forget_inputs()
+
+
+## Drops every input not acknowledged yet, so none is replayed or sent again.
+func forget_inputs() -> void:
 	_pending.clear()
 
 

@@ -10,8 +10,8 @@ extends Node
 ## sequence number of the last input applied so it can reconcile its prediction.
 ##
 ## When a run ends, every wizard starts a new one in the start room, as a newcomer: a
-## wizard lives one run at most (GLOSSARY.md, run). A dead wizard's player starting again
-## does the same, without a world ending: see [method _on_respawn_requested].
+## wizard lives one run at most (GLOSSARY.md, run). The dead wait for that; once no connected
+## wizard is left alive, a new world begins without waiting for winter to run out.
 ##
 ## A cast, a card taken and a village bought arrive as requests: each is checked here before
 ## anything changes.
@@ -40,6 +40,8 @@ var _wizards: Dictionary[int, WizardState] = { }
 var _dummies: Dictionary[StringName, Array] = { }
 var _villages: Dictionary[StringName, Array] = { }
 var _projectiles: Array[Projectile] = []
+## Ticks since the last living wizard died or left; 0 while one lives.
+var _ticks_without_life := 0
 
 
 static func _rarer_after(a: Card, b: Card) -> bool:
@@ -57,10 +59,10 @@ func _physics_process(_delta: float) -> void:
 	tick += 1
 	if not _advance_season():
 		_end_run(WorldEnding.Kind.WORLD_COLLAPSE)
+	_replace_a_dead_world()
 	for peer_id: int in _wizards:
 		var wizard_state := _wizards[peer_id]
-		# A dead wizard only stays where it fell, seen by its room, until the run ends or its
-		# player starts again.
+		# A dead wizard only stays where it fell, seen by its room, until a new world begins.
 		if wizard_state.is_dead:
 			continue
 		_suffer_ground(peer_id, wizard_state)
@@ -85,7 +87,6 @@ func setup(channel: WorldChannel) -> bool:
 	_channel.move_requested.connect(_on_move_requested)
 	_channel.cast_requested.connect(_on_cast_requested)
 	_channel.take_card_requested.connect(_on_take_card_requested)
-	_channel.respawn_requested.connect(_on_respawn_requested)
 	_channel.buy_village_requested.connect(_on_buy_village_requested)
 	_channel.edit_spell_requested.connect(_on_edit_spell_requested)
 	if rooms.is_empty():
@@ -162,6 +163,26 @@ func _end_run(ending: WorldEnding.Kind) -> void:
 	_start_new_world()
 
 
+## Starts a new world once every connected wizard has been dead for
+## [member PlaceholderValues.new_world_delay_ticks]. No world ending is sent: none of the
+## three GLOSSARY.md defines has happened.
+##
+## shortcut: the dead wait in the one world this process holds, until a server runs several
+## and they can leave for another one's queue (TECH_STACK.md, Multiple worlds).
+func _replace_a_dead_world() -> void:
+	_ticks_without_life = _ticks_without_life + 1 if _is_everyone_dead() else 0
+	if _ticks_without_life > values.new_world_delay_ticks:
+		_start_new_world()
+
+
+## False in an empty world: it goes on until winter runs out.
+func _is_everyone_dead() -> bool:
+	for wizard_state: WizardState in _wizards.values():
+		if not wizard_state.is_dead:
+			return false
+	return not _wizards.is_empty()
+
+
 ## Starts a new world for every connected wizard: the world map regrown, every wizard a
 ## newcomer in the start room, villages, dummies and spells in flight started over, the
 ## season back to spring.
@@ -196,21 +217,21 @@ func _regrow_world_map() -> void:
 		_channel.send_world_map_regrown(peer_id, world_map_seed)
 
 
-## The hazard under a wizard's feet hits on its beat, twice a second: its damage, and its
-## side effect renewed. Ember's burn then keeps hurting on the same beat after the wizard
-## steps off; Rime's slow keeps slowing.
+## The hazard under a wizard's feet renews its side effect every tick and hits on its beat,
+## every [member PlaceholderValues.hazard_interval_ticks]. Ember's burn then keeps hurting on
+## the same beat after the wizard steps off; Rime's slow keeps slowing.
 func _suffer_ground(peer_id: int, wizard_state: WizardState) -> void:
-	if tick % Hazard.INTERVAL_TICKS == 0:
-		var world_map := rooms[wizard_state.room_id] as WorldMapData
-		var hazard := Hazard.Kind.NONE
-		if world_map != null:
-			hazard = world_map.hazard_at(world_map.tile_at(wizard_state.position))
+	var world_map := rooms[wizard_state.room_id] as WorldMapData
+	var hazard := Hazard.Kind.NONE
+	if world_map != null:
+		hazard = world_map.hazard_at(world_map.tile_at(wizard_state.position))
+	if hazard == Hazard.Kind.EMBER:
+		wizard_state.burning_until = tick + values.burn_ticks
+	elif hazard == Hazard.Kind.RIME:
+		wizard_state.slowed_until = tick + values.slow_ticks
+	if tick % values.hazard_interval_ticks == 0:
 		if hazard != Hazard.Kind.NONE:
 			_hurt(peer_id, wizard_state, values.hazard_raw_damage)
-		if hazard == Hazard.Kind.EMBER:
-			wizard_state.burning_until = tick + values.burn_ticks
-		elif hazard == Hazard.Kind.RIME:
-			wizard_state.slowed_until = tick + values.slow_ticks
 		elif wizard_state.is_burning(tick):
 			_hurt(peer_id, wizard_state, values.burn_raw_damage)
 	wizard_state.speed = Simulation.BASE_SPEED
@@ -219,12 +240,13 @@ func _suffer_ground(peer_id: int, wizard_state: WizardState) -> void:
 
 
 ## A testing aid, not a design decision: every standing training dummy within
-## [member PlaceholderValues.dummy_strike_range_tiles] of the wizard strikes it, on the same
-## beat as the hazards, so the peace shield can be seen working before wizards can fight.
+## [member PlaceholderValues.dummy_strike_range_tiles] of the wizard strikes it, every
+## [member PlaceholderValues.dummy_strike_interval_ticks], so the peace shield can be seen
+## working before wizards can fight.
 ## While the shield is up nothing happens at all. A strike stands in for a real attacker:
 ## it is not the wizard's own attack, so it never breaks the shield either.
 func _suffer_dummies(peer_id: int, wizard_state: WizardState) -> void:
-	if tick % Hazard.INTERVAL_TICKS != 0 or wizard_state.peace_shield_active:
+	if tick % values.dummy_strike_interval_ticks != 0 or wizard_state.peace_shield_active:
 		return
 	var reach := values.dummy_strike_range_tiles * Simulation.TILE_SIZE
 	for dummy: TrainingDummy in _dummies.get(wizard_state.room_id, []):
@@ -516,21 +538,6 @@ func _on_take_card_requested(peer_id: int, card_index: int) -> void:
 	wizard_state.cards_taken.append(offered[card_index])
 	wizard_state.card_choices.pop_front()
 	_send_card_choices(peer_id)
-
-
-## A dead wizard's player starts again at once, in a new world: the map regrown from a
-## fresh seed and every wizard a newcomer in it, as at the end of a run (see
-## [method _start_new_world]). No world ending is sent, since none happened: a player
-## asking to try again is none of the three GLOSSARY.md defines.
-##
-## This resets [b]every[/b] wizard connected, not only this one: a server process holds one
-## shared [ServerWorld], and there is no way yet to give one player a world of their own
-## (TECH_STACK.md, Multiple worlds). That is the project owner's deliberate call for now.
-## Ignored without a word while the wizard is alive.
-func _on_respawn_requested(peer_id: int) -> void:
-	if not _wizards.has(peer_id) or not _wizards[peer_id].is_dead:
-		return
-	_start_new_world()
 
 
 ## Kept until the inputs sent before it have been applied; a newer request replaces it.

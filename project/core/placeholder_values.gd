@@ -22,17 +22,22 @@ const DEFAULT_PATH := "res://data/placeholder_values.tres"
 ## positions of its level (FORMULAS.md), without the mana-stone each one costs.
 @export var open_every_grimoire_position := true
 @export_group("Seasons and hazards")
-## A season's length. GLOSSARY.md says 48 hours; 2 minutes keeps a whole run to 8.
+## How long the dead have to read how they died before a new world begins, once no
+## connected wizard is left alive.
+@export var new_world_delay_ticks := 5 * Simulation.TICK_RATE
+## A season's length. GLOSSARY.md says 48 hours; 2 minutes keeps a whole run to 8. A server
+## started with [code]--season-minutes[/code] sets its own.
 @export var season_ticks := 2 * 60 * Simulation.TICK_RATE
-## FORMULAS.md, Hazards: hazard_raw_damage, provisional until the runes have base damage.
-@export var hazard_raw_damage := 1
-## Ember's burn: how long it lasts after the last hazard hit, and what each burn hit deals.
-## RUNES.md says only "a short burn"; it hits on the hazard's own beat, twice a second.
-@export var burn_ticks := 60
-@export var burn_raw_damage := 1
-## Rime's slow: how long it lasts after the last hazard hit, and the share of speed it takes.
-## RUNES.md says only "a brief slow".
-@export var slow_ticks := 30
+## FORMULAS.md, Hazards: 6 raw every 3 seconds, so 5 to a level-1 wizard.
+@export var hazard_raw_damage := 6
+@export var hazard_interval_ticks := 3 * Simulation.TICK_RATE
+## Ember's burn (FORMULAS.md): how long it lasts once off the ground, and what each burn hit
+## deals. It hits on the hazard's own beat, so once after the wizard steps off.
+@export var burn_ticks := 3 * Simulation.TICK_RATE
+@export var burn_raw_damage := 2
+## Rime's slow (FORMULAS.md): how long it lasts once off the ground, and the share of speed
+## it takes.
+@export var slow_ticks := 2 * Simulation.TICK_RATE
 @export var slow_share := 0.3
 @export_group("Gold and villages")
 ## Gold a wizard enters the world with.
@@ -49,10 +54,11 @@ const DEFAULT_PATH := "res://data/placeholder_values.tres"
 @export var dummy_gold := 10
 @export var dummy_respawn_ticks := 90
 ## A testing aid, not a design decision: a standing dummy strikes a wizard whose feet are
-## within [member dummy_strike_range_tiles] of its own, on the hazards' beat, so the peace
+## within [member dummy_strike_range_tiles] of its own, on a beat of its own, so the peace
 ## shield can be seen blocking something before wizards can fight. Dummies are not meant
 ## to be hostile in the finished game.
 @export var dummy_strike_raw_damage := 2
+@export var dummy_strike_interval_ticks := 15
 ## "Standing next to it": a tile and a half, feet to feet.
 @export var dummy_strike_range_tiles := 1.5
 

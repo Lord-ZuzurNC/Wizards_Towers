@@ -8,6 +8,3 @@ enum Kind {
 	EMBER,
 	RIME,
 }
-
-## FORMULAS.md: 15 simulation ticks, so 2 hits a second.
-const INTERVAL_TICKS := 15
